@@ -1,0 +1,152 @@
+/* The Bonkers Gazette. Serif type on newsprint, ruled columns, halftone photos. */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  color: #1a1814;
+  font: 16px/1.5 Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Times New Roman', Times, serif;
+  background: #d9d3c4;
+}
+
+a { color: inherit; text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; outline: none; }
+
+.paper { min-height: 100vh; padding: 24px 14px 120px; }
+
+/* Newsprint: warm off-white, fibre noise from an inline SVG filter, faint press lines, darker edges */
+.sheet {
+  max-width: 1180px; margin: 0 auto; padding: 22px 30px 30px;
+  background-color: #f2ecdd;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.35'/></svg>"),
+    repeating-linear-gradient(0deg, rgba(60, 45, 20, 0.025) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(120, 90, 40, 0.16) 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 18px 40px rgba(40, 30, 10, 0.25);
+  transform: rotate(-0.25deg);
+}
+
+/* ---------- masthead ---------- */
+
+.masthead { border-bottom: 3px double #1a1814; margin-bottom: 18px; }
+
+.ears { display: grid; grid-template-columns: 170px 1fr 170px; align-items: center; gap: 12px; }
+.ear {
+  border: 1px solid #1a1814; padding: 6px 8px; font-size: 11px; line-height: 1.3; text-align: center;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.ear b { font-size: 12px; letter-spacing: 0.08em; }
+.ear a { font-style: italic; }
+
+.title {
+  margin: 0; text-align: center; line-height: 1;
+  font-family: 'Old English Text MT', 'Engravers Old English', 'UnifrakturMaguntia', 'Blackletter', 'Goudy Text', Georgia, serif;
+  font-weight: 400; font-size: clamp(38px, 7.4vw, 86px); letter-spacing: 0.01em;
+}
+
+.dateline-bar {
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-top: 10px; padding: 5px 2px; border-top: 1px solid #1a1814;
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.dateline-bar .date { font-weight: 700; }
+
+/* ---------- front page ---------- */
+
+.front { display: grid; grid-template-columns: 1fr 280px; gap: 26px; }
+
+.kicker { font: 700 11px/1 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.16em; color: #8a1c1c; margin-bottom: 6px; }
+
+.lead h2 {
+  margin: 0 0 8px; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.02; font-weight: 800; letter-spacing: -0.015em;
+}
+.dek { margin: 0 0 8px; font-style: italic; color: #423b2f; }
+.dek.big { font-size: 19px; line-height: 1.35; }
+
+figure { margin: 10px 0 12px; }
+figcaption { font: italic 12px/1.4 Georgia, serif; color: #5a5245; border-bottom: 1px solid #b9ae98; padding: 4px 0 6px; }
+
+/* Halftone: dots over a color wash, slightly faded like cheap ink */
+.photo {
+  position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden;
+  background: linear-gradient(135deg, var(--c0), var(--c1));
+  filter: saturate(0.6) contrast(1.05) sepia(0.25);
+  margin: 8px 0;
+  border: 1px solid #1a1814;
+}
+.photo::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle, rgba(20, 15, 5, 0.45) 0.9px, transparent 1.5px) 0 0 / 5px 5px;
+  mix-blend-mode: multiply;
+}
+.photo span { font-size: 64px; filter: grayscale(0.2) drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.35)); }
+.photo.big { aspect-ratio: 2 / 1; }
+.photo.big span { font-size: clamp(80px, 14vw, 150px); }
+
+.lead-body { columns: 2 220px; column-gap: 24px; column-rule: 1px solid #b9ae98; }
+.lead-body p { margin: 0 0 10px; text-align: justify; hyphens: auto; }
+.byline { font: 700 12px/1.3 'Helvetica Neue', Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #423b2f; }
+.dateline { font-weight: 700; letter-spacing: 0.04em; }
+.dropcap::first-letter {
+  float: left; font-size: 3.4em; line-height: 0.85; padding: 6px 6px 0 0; font-weight: 700;
+}
+.jump { font-style: italic; }
+.lead-cta { font-weight: 700; font-style: normal; border-bottom: 2px solid #1a1814; }
+
+/* ---------- right rail ---------- */
+
+.rail { display: flex; flex-direction: column; gap: 16px; border-left: 1px solid #b9ae98; padding-left: 20px; }
+.box { border: 1px solid #1a1814; padding: 10px 12px; }
+.box h4 {
+  margin: -10px -12px 8px; padding: 5px 12px; background: #1a1814; color: #f2ecdd;
+  font: 700 12px/1.2 'Helvetica Neue', Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.14em;
+}
+.box p { margin: 0 0 6px; font-size: 14px; }
+.weather-sky { font-size: 42px; text-align: center; filter: grayscale(1); }
+.hilo { font-weight: 700; }
+
+.index ol { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.index li a { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; }
+.index li a i { flex: 1; border-bottom: 1px dotted #6b6152; transform: translateY(-4px); }
+
+.ad { border: 3px double #1a1814; text-align: center; }
+.ad h4 { background: none; color: #1a1814; font: 900 17px/1.15 Georgia, serif; letter-spacing: 0.02em; margin: 0 0 6px; padding: 0; }
+.ad p { font-style: italic; }
+.corrections p { font-size: 13px; }
+
+/* ---------- other stories ---------- */
+
+.rule-double { border-top: 3px double #1a1814; margin: 22px 0 18px; }
+
+.stories { columns: 4 230px; column-gap: 22px; column-rule: 1px solid #b9ae98; }
+.story-wrap { break-inside: avoid; margin-bottom: 18px; }
+.story h3 { margin: 0 0 4px; font-size: 21px; line-height: 1.12; font-weight: 800; }
+.story p { margin: 0 0 8px; font-size: 14.5px; text-align: justify; hyphens: auto; }
+.story .dek { font-size: 14.5px; }
+.story .photo { aspect-ratio: 4 / 3; }
+.story .photo span { font-size: 54px; }
+.story .jump { font-size: 13px; border-top: 1px solid #b9ae98; padding-top: 5px; }
+.story-wrap .ad.inline { margin-top: 14px; }
+
+.classifieds h4 { margin: 0 0 10px; font: 900 22px Georgia, serif; text-transform: uppercase; letter-spacing: 0.2em; text-align: center; }
+.classified-grid { columns: 4 200px; column-gap: 18px; column-rule: 1px solid #b9ae98; font-size: 13px; line-height: 1.4; }
+.classified-grid p { margin: 0 0 10px; break-inside: avoid; text-align: justify; }
+.classified-grid a { text-decoration: underline; }
+
+.colophon { margin-top: 18px; padding-top: 8px; border-top: 1px solid #1a1814; text-align: center; font-size: 12px; font-style: italic; color: #5a5245; }
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 860px) {
+  .front { grid-template-columns: 1fr; }
+  .rail { border-left: 0; padding-left: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .paper { padding: 10px 6px 130px; }
+  .sheet { padding: 14px 14px 22px; transform: none; }
+  .ears { grid-template-columns: 1fr 1fr; }
+  .title { grid-column: 1 / -1; grid-row: 1; }
+  .lead-body p, .story p { text-align: left; }
+}

@@ -95,3 +95,21 @@ body {
     rotate: 4deg;
   }
 }
+
+.emoji-preview {
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.emoji-preview span {
+  font-size: 92px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-8px) rotate(-4deg);
+  }
+}

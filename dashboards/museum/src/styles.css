@@ -1,0 +1,215 @@
+/* The Bonkers Lab · Museum. A dim gallery wall, framed posters, a warm spotlight. */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: #2c2826;
+  color: #efe7d6;
+  font: 15px/1.5 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.museum {
+  --mx: 50vw;
+  --my: 30vh;
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 120px;
+  /* wall: plaster tone, faint vertical panels, a picture rail near the top */
+  background:
+    linear-gradient(to bottom, transparent 0 168px, rgba(0, 0, 0, 0.35) 168px 171px, rgba(255, 255, 255, 0.05) 171px 172px, transparent 172px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 240px),
+    radial-gradient(ellipse at 50% 0%, #4a423d, #2c2826 70%);
+}
+
+/* The spotlight sits over everything but the detail view, and never takes clicks */
+.spotlight {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none;
+  background: radial-gradient(circle 460px at var(--mx) var(--my), rgba(255, 228, 170, 0.13), rgba(255, 228, 170, 0.04) 45%, rgba(8, 5, 2, 0.42) 100%);
+  transition: background-position 0.2s;
+}
+
+/* ---------- lobby ---------- */
+
+.lobby { text-align: center; padding: 40px 20px 34px; max-width: 860px; margin: 0 auto; }
+.pre { margin: 0; text-transform: uppercase; letter-spacing: 0.32em; font-size: 11px; color: #bfae8d; }
+.lobby h1 {
+  margin: 10px 0 8px; font-weight: 400; line-height: 1.08;
+  font-family: Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, serif;
+  font-size: clamp(30px, 5.4vw, 56px); letter-spacing: -0.01em; color: #fbf4e4;
+}
+.sub { margin: 0 auto 14px; max-width: 56ch; color: #cdbfa6; }
+.guide {
+  display: inline-block; color: #2c2826; background: #e9dcc0; text-decoration: none; font-weight: 600; font-size: 13px;
+  padding: 7px 14px; border-radius: 2px; letter-spacing: 0.06em; position: relative; z-index: 21;
+}
+.guide:hover, .guide:focus-visible { background: #fff; }
+
+/* ---------- wall ---------- */
+
+.wall {
+  max-width: 1240px; margin: 0 auto; padding: 30px 28px 10px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); grid-auto-flow: dense;
+  gap: 64px 44px; align-items: start;
+}
+
+.exhibit { margin: 0; padding-top: var(--hang); display: flex; flex-direction: column; align-items: center; position: relative; }
+.exhibit.feature { grid-column: span 2; }
+.exhibit.feature .frame { width: min(100%, 420px); }
+
+/* Hanging wire up to a nail */
+.exhibit::before {
+  content: ''; position: absolute; top: calc(var(--hang) - 36px); left: 50%; width: 46%; height: 38px; transform: translateX(-50%);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), rgba(210, 200, 180, 0.35) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), rgba(210, 200, 180, 0.35) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+  pointer-events: none;
+}
+.exhibit::after {
+  content: ''; position: absolute; top: calc(var(--hang) - 40px); left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d9cdb5, #6d6455);
+}
+
+.frame {
+  --frame: 18px;
+  display: block; width: 100%; padding: var(--frame); border: 0; cursor: zoom-in; font: inherit;
+  position: relative;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.45), 0 4px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+.frame:hover, .frame:focus-visible { transform: translateY(-4px) scale(1.015); box-shadow: 0 26px 44px rgba(0, 0, 0, 0.55), 0 6px 10px rgba(0, 0, 0, 0.3); }
+.frame:focus-visible { outline: 3px solid #e9dcc0; outline-offset: 6px; }
+
+.frame.gilt {
+  background:
+    linear-gradient(135deg, #f7e7a1, #b08d2c 30%, #fff1b8 50%, #8a6a17 72%, #d8b858);
+  box-shadow: inset 0 0 0 2px #6b5110, inset 0 0 0 6px rgba(255, 240, 180, 0.4), 0 18px 30px rgba(0, 0, 0, 0.45);
+}
+.frame.ebony {
+  --frame: 14px;
+  background: linear-gradient(135deg, #3a3532, #0d0c0b 60%, #2a2624);
+  box-shadow: inset 0 0 0 1px #57504a, 0 18px 30px rgba(0, 0, 0, 0.5);
+}
+.frame.walnut {
+  --frame: 20px;
+  background:
+    repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.12) 0 3px, transparent 3px 9px),
+    linear-gradient(135deg, #8b5a33, #5a3519 55%, #7a4a26);
+  box-shadow: inset 0 0 0 3px rgba(40, 20, 5, 0.6), 0 18px 30px rgba(0, 0, 0, 0.45);
+}
+.frame.gallery {
+  --frame: 8px;
+  background: #f4f1ea;
+  box-shadow: inset 0 0 0 1px #d6d0c4, 0 18px 30px rgba(0, 0, 0, 0.45);
+}
+
+.mat {
+  display: block; padding: 14%; padding: clamp(12px, 9%, 34px); background: #f7f2e7;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.frame.gallery .mat { padding: 0; box-shadow: none; }
+
+.poster { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.poster-emoji { dominant-baseline: auto; }
+.poster-title { font: 800 19px 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.06em; }
+.poster-sub { font: 600 10px 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.22em; opacity: 0.85; }
+
+/* ---------- placards ---------- */
+
+.exhibit figcaption { align-self: flex-end; margin-top: 18px; position: relative; z-index: 21; }
+.exhibit.feature figcaption { align-self: center; }
+
+.placard {
+  width: 210px; padding: 10px 12px; background: #f6f0e2; color: #2a2522; font-size: 12px; line-height: 1.4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  border-left: 4px solid var(--c1);
+}
+.pl-no { font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; color: #7a6f60; }
+.pl-name { font: italic 600 17px/1.2 Didot, 'Bodoni 72', Georgia, serif; margin: 2px 0; color: #1b1814; }
+.pl-tag { color: #3a332d; }
+.pl-medium { margin-top: 4px; color: #6b6153; font-size: 11px; }
+
+.floor {
+  margin-top: 70px; padding: 26px 20px 0; text-align: center; color: #a8987d; font-size: 12px; letter-spacing: 0.06em;
+  background: linear-gradient(#3b2a1d, #2a1d13);
+  border-top: 8px solid #1e1510;
+  min-height: 110px;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 120px),
+    linear-gradient(#4a3424, #2a1d13);
+}
+.floor p { margin: 0 auto; max-width: 70ch; }
+
+/* ---------- detail view ---------- */
+
+.detail {
+  position: fixed; inset: 0; z-index: 1100; background: rgba(10, 8, 6, 0.86); backdrop-filter: blur(3px);
+  animation: fade 0.25s ease-out;
+  overflow-y: auto;
+}
+@keyframes fade { from { background: rgba(10, 8, 6, 0); } }
+
+.detail-stage {
+  min-height: 100%; display: grid; place-items: center; padding: 30px 20px 100px;
+  animation: zoom 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes zoom { from { transform: scale(0.18); opacity: 0; } }
+
+.detail-inner {
+  display: grid; grid-template-columns: minmax(240px, 440px) minmax(260px, 420px); gap: 40px; align-items: center;
+  max-width: 940px; width: 100%;
+}
+.frame.big { cursor: default; animation: settle 0.4s ease-out; }
+.frame.big:hover { transform: none; }
+@keyframes settle { from { opacity: 0.4; transform: scale(0.97); } }
+
+.detail-text h2 {
+  margin: 6px 0 4px; font: 400 clamp(30px, 4vw, 44px)/1.05 Didot, 'Bodoni 72', Georgia, serif; color: #fbf4e4;
+}
+.detail-text .pl-no { color: #bfae8d; }
+.detail-tag { margin: 0 0 16px; font-style: italic; color: #d9cbb0; }
+.detail-text h3 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.24em; color: #bfae8d; font-weight: 600; }
+.detail-text p { margin: 0 0 14px; }
+.detail-text dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 12px; margin: 0 0 18px; font-size: 13px; }
+.detail-text dt { color: #bfae8d; }
+.detail-text dd { margin: 0; color: #e6dcc6; }
+.swatches { display: flex; align-items: center; gap: 6px; }
+.swatches i { width: 16px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.swatches span { color: #a8987d; font-size: 12px; }
+
+.enter {
+  display: inline-block; padding: 11px 20px; background: #e9dcc0; color: #221d19; text-decoration: none; font-weight: 700;
+  letter-spacing: 0.06em; border-radius: 2px;
+}
+.enter:hover, .enter:focus-visible { background: #fff; }
+
+.detail-nav { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.detail-nav button {
+  font: inherit; font-size: 13px; cursor: pointer; color: #e9dcc0; background: transparent;
+  border: 1px solid rgba(233, 220, 192, 0.45); padding: 6px 12px; border-radius: 2px;
+}
+.detail-nav button:hover, .detail-nav button:focus-visible { background: rgba(233, 220, 192, 0.12); outline: none; border-color: #e9dcc0; }
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 760px) {
+  .wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 54px 18px; padding: 24px 14px 0; }
+  .frame { --frame: 10px; }
+  .frame.walnut { --frame: 12px; }
+  .frame.gallery { --frame: 6px; }
+  .placard { width: 100%; }
+  .exhibit figcaption { align-self: stretch; }
+  .detail-inner { grid-template-columns: 1fr; gap: 22px; }
+  .detail-inner .frame.big { max-width: 320px; justify-self: center; }
+  .museum { padding-bottom: 130px; }
+}
+
+@media (max-width: 360px) {
+  .exhibit.feature { grid-column: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail, .detail-stage, .frame.big { animation: none; }
+  .frame { transition: none; }
+}
