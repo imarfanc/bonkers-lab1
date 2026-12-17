@@ -50,8 +50,8 @@ _Generated from `shared/glossary.ts` by `npm run glossary`. Edit that file, not 
 
 | Term | Meaning | Where |
 | --- | --- | --- |
-| **Repo** | imarfanc/bonkers-lab on GitHub, the home of the Bonkers Lab. It started out as pocket-universe-ops. | `https://github.com/imarfanc/bonkers-lab` |
-| **Live site** | The published Bonkers Lab on GitHub Pages. The Classic dashboard is at its root, sites are under /sites/ and the other dashboards under /dashboards/. | `https://imarfanc.github.io/bonkers-lab/` |
+| **Repo** | imarfanc/bonkers-lab1 on GitHub, the home of the Bonkers Lab. It started out as pocket-universe-ops and was later called bonkers-lab. | `https://github.com/imarfanc/bonkers-lab1` |
+| **Live site** | The published Bonkers Lab on GitHub Pages. The Classic dashboard is at its root, sites are under /sites/ and the other dashboards under /dashboards/. | `https://imarfanc.github.io/bonkers-lab1/` |
 | **Deploy workflow** | The GitHub Actions job that type-checks, builds and publishes the live site on every push to main. | `.github/workflows/deploy.yml` |
 
 ## Inside a site

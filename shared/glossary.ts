@@ -11,8 +11,8 @@ export interface GlossaryTerm {
   where?: string
 }
 
-export const LIVE_URL = 'https://imarfanc.github.io/bonkers-lab/'
-export const REPO_URL = 'https://github.com/imarfanc/bonkers-lab'
+export const LIVE_URL = 'https://imarfanc.github.io/bonkers-lab1/'
+export const REPO_URL = 'https://github.com/imarfanc/bonkers-lab1'
 
 const STRUCTURE: GlossaryTerm[] = [
   { term: 'Bonkers Lab', kind: 'Structure', meaning: 'The whole collection: this repo, its dashboards and every site in it.' },
@@ -27,7 +27,7 @@ const STRUCTURE: GlossaryTerm[] = [
 ]
 
 const PUBLISHING: GlossaryTerm[] = [
-  { term: 'Repo', kind: 'Publishing', meaning: 'imarfanc/bonkers-lab on GitHub, the home of the Bonkers Lab. It started out as pocket-universe-ops.', where: REPO_URL },
+  { term: 'Repo', kind: 'Publishing', meaning: 'imarfanc/bonkers-lab1 on GitHub, the home of the Bonkers Lab. It started out as pocket-universe-ops and was later called bonkers-lab.', where: REPO_URL },
   { term: 'Live site', kind: 'Publishing', meaning: 'The published Bonkers Lab on GitHub Pages. The Classic dashboard is at its root, sites are under /sites/ and the other dashboards under /dashboards/.', where: LIVE_URL },
   { term: 'Deploy workflow', kind: 'Publishing', meaning: 'The GitHub Actions job that type-checks, builds and publishes the live site on every push to main.', where: '.github/workflows/deploy.yml' },
 ]

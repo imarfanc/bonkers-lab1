@@ -2,7 +2,7 @@
 
 12 small, ridiculous web sites built with **React**, **TypeScript 7** and **Ant Design**.
 
-**Live:** https://imarfanc.github.io/bonkers-lab/
+**Live:** https://imarfanc.github.io/bonkers-lab1/
 
 ## Sites
 

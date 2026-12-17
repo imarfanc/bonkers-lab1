@@ -3,7 +3,7 @@ import { DASHBOARDS, SITES, dashboardHref, siteHref, type SiteEntry } from '../.
 import DashboardSwitcher from '../../../shared/DashboardSwitcher'
 
 const GLOSSARY_HREF = `${dashboardHref('dashboard', 'classic')}#glossary`
-const PROMPT = 'guest@bonkers-lab:~$'
+const PROMPT = 'guest@bonkers-lab1:~$'
 
 const THEMES = {
   green: { fg: '#39ff7a', dim: '#1f9e4b', bg: '#020a04' },
@@ -425,7 +425,7 @@ export default function App() {
     <div className="crt" style={vars}>
       <div className="screen" ref={screenRef} onClick={focusInput}>
         <div className="title-bar">
-          <span>bonkers-lab — tty1 — {SITES.length} sites mounted</span>
+          <span>bonkers-lab1 — tty1 — {SITES.length} sites mounted</span>
           <span><a href={GLOSSARY_HREF} onClick={(e) => e.stopPropagation()}>glossary</a></span>
         </div>
         <div className="out" role="log" aria-live="polite">
