@@ -1,6 +1,26 @@
 // A tiny, slightly irresponsible universe.
 // Plain JS so the React side only reads summaries a few times a second.
 
+export type Kind = 'dust' | 'star' | 'hole'
+export type CivStatus = 'Thriving' | 'Ascended' | 'Extinct'
+export type EventType =
+  | 'bigbang' | 'supernova' | 'hole' | 'merge' | 'civ' | 'extinct' | 'ascend'
+  | 'nebula' | 'smite' | 'sign' | 'star' | 'law' | 'heat'
+
+export interface Body { id: number; x: number; y: number; vx: number; vy: number; m: number; kind: Kind; age: number; hue: number; spinAngle?: number }
+export interface Civ { key: number; name: string; starId: number; tech: number; mood: string; moodColor: string; status: CivStatus; bornAt: number; pop: number; endedAt?: number }
+export interface CosmicEvent { id: string; type: EventType; text: string; at: number }
+export interface Complaint { key: number; from: string; starId: number; text: string; at: number; fresh: boolean }
+export interface Effect { type: 'ring' | 'flash'; x: number; y: number; r: number; life: number; max: number; color?: string }
+export interface Laws { G: number; darkEnergy: number; timeScale: number; drag: number }
+export interface Counters { supernovae: number; holes: number; extinct: number; ascended: number }
+export interface Universe {
+  bodies: Body[]; civs: Civ[]; events: CosmicEvent[]; complaints: Complaint[]; effects: Effect[]
+  tick: number; nextId: number; nextCiv: number; nextComplaint: number; entropy: number
+  paused: boolean; laws: Laws; counters: Counters; heatDeathLogged?: boolean
+}
+export type Summary = ReturnType<typeof summary>
+
 export const W = 1200
 export const H = 760
 
@@ -10,7 +30,7 @@ const HOLE_MASS = 110
 
 const SYL_A = ['zor', 'vel', 'qua', 'mi', 'ther', 'ob', 'lun', 'kra', 'esh', 'pli', 'yu', 'dra', 'nim', 'sa', 'gor', 'fen']
 const SYL_B = ['va', 'ni', 'lo', 'tek', 'ri', 'xa', 'mu', 'do', 'el', 'zz', 'ar', 'ix', 'on', 'ee']
-const MOODS = [
+const MOODS: [string, string][] = [
   ['Optimistic', 'green'],
   ['Existential', 'purple'],
   ['Arguing about tabs vs spaces', 'orange'],
@@ -45,23 +65,23 @@ const REPLIES_TO_SIGN = [
   'Tech level up. They now have spreadsheets.',
 ]
 
-const rand = (a, b) => a + Math.random() * (b - a)
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
-const cap = (s) => s[0].toUpperCase() + s.slice(1)
+const rand = (a: number, b: number): number => a + Math.random() * (b - a)
+const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)]
+const cap = (s: string): string => s[0].toUpperCase() + s.slice(1)
 
 function civName() {
   const n = pick(SYL_A) + pick(SYL_B) + (Math.random() < 0.5 ? pick(SYL_B) : '')
   return 'The ' + cap(n) + (Math.random() < 0.5 ? 'i' : 'ans')
 }
 
-export function radiusOf(b) {
+export function radiusOf(b: Body): number {
   if (b.kind === 'hole') return 4 + Math.sqrt(b.m) * 0.55
   if (b.kind === 'dust') return 1.2
   return 1.5 + Math.sqrt(b.m) * 0.62
 }
 
-export function createUniverse() {
-  const u = {
+export function createUniverse(): Universe {
+  const u: Universe = {
     bodies: [],
     civs: [],
     events: [],
@@ -80,7 +100,7 @@ export function createUniverse() {
   return u
 }
 
-export function bigBang(u) {
+export function bigBang(u: Universe): void {
   u.bodies = []
   u.civs = []
   u.effects = []
@@ -95,13 +115,13 @@ export function bigBang(u) {
   log(u, 'bigbang', 'Big Bang executed. Universe #0042 is live.')
 }
 
-function addBody(u, x, y, vx, vy, m, kind) {
-  const b = { id: u.nextId++, x, y, vx, vy, m, kind: kind || (m >= STAR_MASS ? 'star' : 'dust'), age: 0, hue: rand(0, 360) }
+function addBody(u: Universe, x: number, y: number, vx: number, vy: number, m: number, kind?: Kind): Body {
+  const b: Body = { id: u.nextId++, x, y, vx, vy, m, kind: kind || (m >= STAR_MASS ? 'star' : 'dust'), age: 0, hue: rand(0, 360) }
   u.bodies.push(b)
   return b
 }
 
-export function seedNebula(u, x, y, count = 45, quiet = false) {
+export function seedNebula(u: Universe, x: number, y: number, count = 45, quiet = false): void {
   const spin = Math.random() < 0.5 ? 1 : -1
   for (let i = 0; i < count; i++) {
     const a = rand(0, Math.PI * 2)
@@ -114,16 +134,16 @@ export function seedNebula(u, x, y, count = 45, quiet = false) {
   if (!quiet) log(u, 'nebula', `A nebula was seeded at (${Math.round(x)}, ${Math.round(y)}). Paperwork pending.`)
 }
 
-export function dropBlackHole(u, x, y) {
+export function dropBlackHole(u: Universe, x: number, y: number): void {
   addBody(u, x, y, 0, 0, HOLE_MASS, 'hole')
   u.counters.holes++
   u.effects.push({ type: 'ring', x, y, r: 0, life: 1, max: 160, color: '255,140,40' })
   log(u, 'hole', 'An unscheduled black hole was deployed by an administrator.')
 }
 
-export function smite(u, x, y, radius = 60) {
+export function smite(u: Universe, x: number, y: number, radius = 60): void {
   const before = u.bodies.length
-  const doomed = new Set()
+  const doomed = new Set<number>()
   u.bodies = u.bodies.filter((b) => {
     const hit = Math.hypot(b.x - x, b.y - y) < radius
     if (hit) doomed.add(b.id)
@@ -137,12 +157,12 @@ export function smite(u, x, y, radius = 60) {
   if (n) log(u, 'smite', `${n} objects removed by divine intervention. HR has been notified.`)
 }
 
-function log(u, type, text) {
+function log(u: Universe, type: EventType, text: string): void {
   u.events.unshift({ id: u.tick + ':' + Math.random().toString(36).slice(2, 7), type, text, at: u.tick })
   if (u.events.length > 60) u.events.length = 60
 }
 
-function endCiv(u, c, status, why) {
+function endCiv(u: Universe, c: Civ, status: CivStatus, why: string): void {
   c.status = status
   c.endedAt = u.tick
   if (status === 'Extinct') u.counters.extinct++
@@ -150,24 +170,43 @@ function endCiv(u, c, status, why) {
   log(u, status === 'Ascended' ? 'ascend' : 'extinct', `${c.name} ${why}`)
 }
 
-function supernova(u, b) {
+function quasar(u: Universe, b: Body): void {
+  const jets = 48
+  const out = b.m * 0.75
+  for (let i = 0; i < jets; i++) {
+    const side = i % 2 ? 1 : -1
+    const a = b.spinAngle ?? (b.spinAngle = rand(0, Math.PI))
+    const ang = a + (side < 0 ? Math.PI : 0) + rand(-0.35, 0.35)
+    const sp = rand(1.8, 4.5)
+    const r = radiusOf(b) + 6
+    addBody(u, b.x + Math.cos(ang) * r, b.y + Math.sin(ang) * r, Math.cos(ang) * sp, Math.sin(ang) * sp, out / jets)
+  }
+  b.m -= out
+  u.effects.push({ type: 'ring', x: b.x, y: b.y, r: 0, life: 1, max: 260, color: '120,255,230' })
+  log(u, 'hole', `Black hole #${b.id} ate too much and fired a quasar jet across the universe.`)
+}
+
+function supernova(u: Universe, b: Body): void {
   u.counters.supernovae++
-  const shards = 26
+  // most of the star goes back into the cosmos as dust, so new stars can form
+  const shards = 40
+  const shardMass = Math.min(STAR_MASS * 0.5, (b.m * 0.6) / shards)
   for (let i = 0; i < shards; i++) {
     const a = (i / shards) * Math.PI * 2 + rand(-0.1, 0.1)
-    const sp = rand(1.5, 3.4)
-    addBody(u, b.x + Math.cos(a) * 6, b.y + Math.sin(a) * 6, b.vx + Math.cos(a) * sp, b.vy + Math.sin(a) * sp, rand(0.4, 1.2))
+    const sp = rand(2.2, 4.5)
+    const r = radiusOf(b) + 8
+    addBody(u, b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, b.vx + Math.cos(a) * sp, b.vy + Math.sin(a) * sp, shardMass * rand(0.7, 1.3))
   }
   u.effects.push({ type: 'ring', x: b.x, y: b.y, r: 0, life: 1, max: 220, color: '180,200,255' })
   u.effects.push({ type: 'flash', x: b.x, y: b.y, r: 0, life: 1, max: 140 })
-  const remnant = b.m * 0.35
+  const remnant = b.m * 0.4
   if (b.m > HOLE_MASS * 0.8 && Math.random() < 0.6) {
     b.kind = 'hole'
     b.m = Math.max(remnant, 40)
     u.counters.holes++
     log(u, 'hole', `Star #${b.id} collapsed into a black hole. It seems fine about it.`)
   } else {
-    b.m = Math.max(remnant * 0.4, STAR_MASS)
+    b.m = Math.max(remnant * 0.5, STAR_MASS)
     b.age = 0
     log(u, 'supernova', `Star #${b.id} went supernova. Nearby residents describe it as "loud".`)
   }
@@ -179,7 +218,7 @@ function supernova(u, b) {
   }
 }
 
-export function step(u) {
+export function step(u: Universe): void {
   if (u.paused) return
   const { G, darkEnergy, timeScale, drag } = u.laws
   const dt = 0.6 * timeScale
@@ -206,12 +245,14 @@ export function step(u) {
     // dark energy pushes outward, a soft wall pulls back in
     const ex = a.x - cx
     const ey = a.y - cy
-    ax += ex * 0.000018 * darkEnergy
-    ay += ey * 0.000018 * darkEnergy
-    if (a.x < 20) ax += 0.02
-    if (a.x > W - 20) ax -= 0.02
-    if (a.y < 20) ay += 0.02
-    if (a.y > H - 20) ay -= 0.02
+    // dark energy pushes outward; a gentle pull and a soft wall keep things on screen
+    ax += ex * 0.0000022 * (darkEnergy - 1)
+    ay += ey * 0.0000022 * (darkEnergy - 1)
+    const M = 90
+    if (a.x < M) ax += 0.0006 * (M - a.x)
+    if (a.x > W - M) ax -= 0.0006 * (a.x - (W - M))
+    if (a.y < M) ay += 0.0006 * (M - a.y)
+    if (a.y > H - M) ay -= 0.0006 * (a.y - (H - M))
     a.vx = (a.vx + ax * dt * 10) * (1 - 0.0015 * drag)
     a.vy = (a.vy + ay * dt * 10) * (1 - 0.0015 * drag)
   }
@@ -231,7 +272,7 @@ export function step(u) {
   }
 
   // mergers
-  const dead = new Set()
+  const dead = new Set<number>()
   for (let i = 0; i < bodies.length; i++) {
     const a = bodies[i]
     if (dead.has(a.id)) continue
@@ -271,21 +312,26 @@ export function step(u) {
   if (dead.size) u.bodies = bodies.filter((b) => !dead.has(b.id))
 
   for (const b of u.bodies) {
-    if (b.kind === 'star' && b.m >= SUPERNOVA_MASS && b.age > 220) supernova(u, b)
+    if (b.kind === 'star' && b.m >= SUPERNOVA_MASS && (b.age > 500 || b.m > SUPERNOVA_MASS * 2)) supernova(u, b)
   }
 
-  // black holes slowly evaporate (Hawking, but make it customer friendly)
-  for (const b of u.bodies) if (b.kind === 'hole') b.m = Math.max(20, b.m - 0.004 * timeScale)
+  // black holes slowly evaporate (Hawking, but make it customer friendly),
+  // and a black hole that eats too much blasts most of it back out as a quasar
+  for (const b of u.bodies) {
+    if (b.kind !== 'hole') continue
+    b.m = Math.max(20, b.m - 0.01 * timeScale)
+    if (b.m > 260) quasar(u, b)
+  }
 
   // civilizations
   if (!u.paused && u.tick % 20 === 0) {
     const thriving = u.civs.filter((c) => c.status === 'Thriving')
     if (thriving.length < 14 && Math.random() < 0.35) {
-      const homes = u.bodies.filter((b) => b.kind === 'star' && b.m > 6 && b.m < 45 && b.age > 300 && !thriving.some((c) => c.starId === b.id))
+      const homes = u.bodies.filter((b) => b.kind === 'star' && b.m > 5 && b.m < 60 && b.age > 200 && !thriving.some((c) => c.starId === b.id))
       if (homes.length) {
         const home = pick(homes)
         const [mood, moodColor] = pick(MOODS)
-        const c = { key: u.nextCiv++, name: civName(), starId: home.id, tech: 1, mood, moodColor, status: 'Thriving', bornAt: u.tick, pop: Math.floor(rand(2, 40)) }
+        const c: Civ = { key: u.nextCiv++, name: civName(), starId: home.id, tech: 1, mood, moodColor, status: 'Thriving', bornAt: u.tick, pop: Math.floor(rand(2, 40)) }
         u.civs.unshift(c)
         log(u, 'civ', `${c.name} emerged on Star #${home.id}. They seem nice.`)
       }
@@ -309,6 +355,13 @@ export function step(u) {
     if (u.civs.length > 40) u.civs = u.civs.filter((c, i) => c.status === 'Thriving' || i < 30)
   }
 
+  // the occasional shipment of fresh gas keeps a quiet universe going
+  const every = u.bodies.length < 60 ? 150 : 360
+  if (u.tick % every === 0 && u.tick > 0 && u.bodies.length < 260 && u.entropy < 100) {
+    seedNebula(u, rand(W * 0.15, W * 0.85), rand(H * 0.15, H * 0.85), 40, true)
+    log(u, 'nebula', 'A shipment of intergalactic gas arrived. Someone has to sign for it.')
+  }
+
   // effects
   for (const e of u.effects) {
     e.life -= 0.02
@@ -329,14 +382,14 @@ export function step(u) {
   u.tick++
 }
 
-export function fileComplaint(u, c, notify = true) {
-  const item = { key: u.nextComplaint++, from: c.name, starId: c.starId, text: `${c.name} of Star #${c.starId} ${pick(COMPLAINTS)}`, at: u.tick, fresh: notify }
+export function fileComplaint(u: Universe, c: Civ, notify = true): Complaint {
+  const item: Complaint = { key: u.nextComplaint++, from: c.name, starId: c.starId, text: `${c.name} of Star #${c.starId} ${pick(COMPLAINTS)}`, at: u.tick, fresh: notify }
   u.complaints.unshift(item)
   if (u.complaints.length > 25) u.complaints.length = 25
   return item
 }
 
-export function sendSign(u, civKey) {
+export function sendSign(u: Universe, civKey: number): { name: string; reply: string } | null {
   const c = u.civs.find((x) => x.key === civKey)
   if (!c || c.status !== 'Thriving') return null
   c.tech = Math.min(100, c.tech + rand(3, 12))
@@ -348,12 +401,12 @@ export function sendSign(u, civKey) {
   return { name: c.name, reply }
 }
 
-export function smiteCiv(u, civKey) {
+export function smiteCiv(u: Universe, civKey: number): void {
   const c = u.civs.find((x) => x.key === civKey)
   if (c && c.status === 'Thriving') endCiv(u, c, 'Extinct', 'were discontinued by management.')
 }
 
-export function summary(u) {
+export function summary(u: Universe) {
   let stars = 0
   let holes = 0
   let dust = 0

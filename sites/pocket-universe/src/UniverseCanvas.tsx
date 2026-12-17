@@ -1,24 +1,33 @@
-import { useEffect, useRef } from 'react'
-import { W, H, radiusOf, step, seedNebula, dropBlackHole, smite } from './sim'
+import { useEffect, useRef, type MouseEvent } from 'react'
+import { W, H, radiusOf, step, seedNebula, dropBlackHole, smite, type Universe } from './sim'
+
+export type Tool = 'nebula' | 'hole' | 'smite'
+
+interface Props {
+  universe: Universe
+  tool: Tool
+  onAction?: (tool: Tool) => void
+}
 
 // Draws the universe and runs the clock. Clicks use the current tool.
-export default function UniverseCanvas({ universe, tool, onAction }) {
-  const ref = useRef(null)
+export default function UniverseCanvas({ universe, tool, onAction }: Props) {
+  const ref = useRef<HTMLCanvasElement>(null)
   const toolRef = useRef(tool)
   toolRef.current = tool
 
   useEffect(() => {
     const canvas = ref.current
-    const ctx = canvas.getContext('2d')
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     canvas.width = W * dpr
     canvas.height = H * dpr
     ctx.scale(dpr, dpr)
 
-    const bg = []
+    const bg: [number, number, number, number][] = []
     for (let i = 0; i < 220; i++) bg.push([Math.random() * W, Math.random() * H, Math.random() * 1.2, Math.random()])
 
-    let raf
+    let raf = 0
     let spin = 0
     const frame = () => {
       step(universe)
@@ -108,7 +117,8 @@ export default function UniverseCanvas({ universe, tool, onAction }) {
     return () => cancelAnimationFrame(raf)
   }, [universe])
 
-  const click = (ev) => {
+  const click = (ev: MouseEvent<HTMLCanvasElement>) => {
+    if (!ref.current) return
     const rect = ref.current.getBoundingClientRect()
     const x = ((ev.clientX - rect.left) / rect.width) * W
     const y = ((ev.clientY - rect.top) / rect.height) * H

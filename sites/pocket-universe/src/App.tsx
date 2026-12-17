@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { TableColumnsType } from 'antd'
 import {
   App as AntApp,
   Alert,
@@ -48,13 +49,15 @@ import {
   ThunderboltOutlined,
   TeamOutlined,
 } from '@ant-design/icons'
-import UniverseCanvas from './UniverseCanvas'
-import { bigBang, createUniverse, dropBlackHole, fileComplaint, sendSign, smiteCiv, summary, W, H } from './sim'
+import UniverseCanvas, { type Tool } from './UniverseCanvas'
+import { bigBang, createUniverse, dropBlackHole, fileComplaint, sendSign, smiteCiv, summary, W, H, type Civ, type EventType, type Laws } from './sim'
+
+interface Law { key: keyof Laws; label: string; icon: ReactNode; min: number; max: number; step: number; hint: string }
 
 const { Header, Content, Footer } = Layout
 const { Text, Title, Paragraph } = Typography
 
-const LAWS = [
+const LAWS: Law[] = [
   { key: 'G', label: 'Gravitational constant', icon: <AimOutlined />, min: 0.2, max: 3, step: 0.1, hint: 'How clingy matter is.' },
   { key: 'darkEnergy', label: 'Dark energy', icon: <CloudOutlined />, min: 0, max: 12, step: 0.5, hint: 'Nobody knows what it is. You can still change it.' },
   { key: 'timeScale', label: 'Speed of time', icon: <ClockCircleOutlined />, min: 0.25, max: 3, step: 0.25, hint: 'Billable hours per frame.' },
@@ -78,7 +81,7 @@ const BANNERS = [
   'Dark energy usage is up 14% this quarter. Finance would like a word.',
 ]
 
-const EVENT_STYLE = {
+const EVENT_STYLE: Record<EventType, { color: string; icon: ReactNode }> = {
   bigbang: { color: 'purple', icon: <RocketOutlined /> },
   supernova: { color: 'blue', icon: <ThunderboltOutlined /> },
   hole: { color: 'orange', icon: <AlertOutlined /> },
@@ -94,9 +97,18 @@ const EVENT_STYLE = {
   heat: { color: 'gray', icon: <BugOutlined /> },
 }
 
-function ChangeRequest({ open, draft, current, onClose, onApprove, crNumber }) {
+interface ChangeRequestProps {
+  open: boolean
+  draft: Laws
+  current: Laws
+  onClose: () => void
+  onApprove: (escalated: boolean) => void
+  crNumber: number
+}
+
+function ChangeRequest({ open, draft, current, onClose, onApprove, crNumber }: ChangeRequestProps) {
   const [stage, setStage] = useState(0)
-  const [verdict, setVerdict] = useState(null)
+  const [verdict, setVerdict] = useState<'approved' | 'denied' | null>(null)
   const [reason, setReason] = useState('')
 
   useEffect(() => {
@@ -167,13 +179,13 @@ function Console() {
   const universe = useMemo(() => createUniverse(), [])
   const { message, notification } = AntApp.useApp()
   const [snap, setSnap] = useState(() => summary(universe))
-  const [tool, setTool] = useState('nebula')
-  const [draft, setDraft] = useState({ ...universe.laws })
+  const [tool, setTool] = useState<Tool>('nebula')
+  const [draft, setDraft] = useState<Laws>({ ...universe.laws })
   const [crOpen, setCrOpen] = useState(false)
   const [crNumber, setCrNumber] = useState(1041)
   const [banner, setBanner] = useState(0)
   const [aboutOpen, setAboutOpen] = useState(false)
-  const seen = useRef(new Set())
+  const seen = useRef(new Set<string>())
 
   useEffect(() => {
     const t = setInterval(() => setSnap(summary(universe)), 250)
@@ -202,7 +214,7 @@ function Console() {
 
   const dirty = LAWS.some((l) => draft[l.key] !== snap.laws[l.key])
 
-  const applyLaws = (escalated) => {
+  const applyLaws = (escalated: boolean) => {
     Object.assign(universe.laws, draft)
     universe.events.unshift({ id: 'law' + Date.now(), type: 'law', text: `CR-${crNumber} applied${escalated ? ' by the Void' : ''}. The laws of physics have been updated.`, at: universe.tick })
     if (escalated) {
@@ -215,25 +227,25 @@ function Console() {
     setCrNumber((n) => n + 1)
   }
 
-  const civColumns = [
+  const civColumns: TableColumnsType<Civ> = [
     {
       title: 'Civilization',
       dataIndex: 'name',
-      render: (name, c) => (
+      render: (name: string, c) => (
         <Space>
           <Avatar size="small" style={{ background: `hsl(${(c.key * 67) % 360},60%,45%)` }}>{name.split(' ')[1]?.[0]}</Avatar>
           <span>{name}</span>
         </Space>
       ),
     },
-    { title: 'Home star', dataIndex: 'starId', render: (s) => <Text code>#{s}</Text>, responsive: ['md'] },
-    { title: 'Population', dataIndex: 'pop', render: (p) => `${p}B`, responsive: ['lg'] },
-    { title: 'Tech level', dataIndex: 'tech', width: 160, render: (t) => <Progress percent={Math.round(t)} size="small" strokeColor={{ from: '#7c4dff', to: '#00e5ff' }} /> },
-    { title: 'Current mood', dataIndex: 'mood', render: (m, c) => <Tag color={c.moodColor}>{m}</Tag>, responsive: ['sm'] },
+    { title: 'Home star', dataIndex: 'starId', render: (s: number) => <Text code>#{s}</Text>, responsive: ['md'] },
+    { title: 'Population', dataIndex: 'pop', render: (p: number) => `${p}B`, responsive: ['lg'] },
+    { title: 'Tech level', dataIndex: 'tech', width: 160, render: (t: number) => <Progress percent={Math.round(t)} size="small" strokeColor={{ from: '#7c4dff', to: '#00e5ff' }} /> },
+    { title: 'Current mood', dataIndex: 'mood', render: (m: string, c) => <Tag color={c.moodColor}>{m}</Tag>, responsive: ['sm'] },
     {
       title: 'Status',
       dataIndex: 'status',
-      render: (s) => <Badge status={s === 'Thriving' ? 'processing' : s === 'Ascended' ? 'success' : 'error'} text={s} />,
+      render: (s: Civ['status']) => <Badge status={s === 'Thriving' ? 'processing' : s === 'Ascended' ? 'success' : 'error'} text={s} />,
     },
     {
       title: 'Actions',
@@ -268,6 +280,7 @@ function Console() {
   return (
     <Layout style={{ minHeight: '100vh', background: 'transparent' }}>
       <Header style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '0 20px', background: 'rgba(10,12,28,0.85)', backdropFilter: 'blur(8px)', position: 'sticky', top: 0, zIndex: 10, borderBottom: '1px solid #1f2340' }}>
+        <a href="../../" title="Back to the Bonkers Lab" style={{ color: '#a5a9d6', whiteSpace: 'nowrap' }}>← Lab</a>
         <span style={{ fontSize: 26 }}>🌌</span>
         <Title level={4} style={{ margin: 0, whiteSpace: 'nowrap' }}>Pocket Universe Ops Console</Title>
         <Tag color="purple" className="hide-sm">Universe #0042</Tag>
@@ -364,8 +377,8 @@ function Console() {
                 <Timeline
                   items={snap.events.map((e) => ({
                     key: e.id,
-                    color: EVENT_STYLE[e.type]?.color || 'gray',
-                    icon: EVENT_STYLE[e.type]?.icon,
+                    color: EVENT_STYLE[e.type].color,
+                    icon: EVENT_STYLE[e.type].icon,
                     content: (
                       <div>
                         <Text>{e.text}</Text>
