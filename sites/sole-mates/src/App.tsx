@@ -274,7 +274,7 @@ function Lab() {
           <span style={{ fontSize: 30 }}>🧦</span>
           <div>
             <Title level={3} style={{ margin: 0, lineHeight: 1.1 }} className="logo">Sole Mates</Title>
-            <Text type="secondary" className="hide-sm">Every odd sock deserves a pair.</Text>
+            <Text type="secondary" className="hide-sm" style={{ display: 'block' }}>Every odd sock deserves a pair.</Text>
           </div>
         </Flex>
         <Button icon={<UserOutlined />} onClick={() => setProfileOpen(true)}>My sock profile</Button>
