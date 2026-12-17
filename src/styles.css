@@ -1,0 +1,19 @@
+body {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(124, 77, 255, 0.18), transparent 50%),
+    radial-gradient(ellipse at 90% 30%, rgba(0, 229, 255, 0.08), transparent 45%),
+    #05060d;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.ant-card {
+  backdrop-filter: blur(6px);
+  border-color: #1f2340 !important;
+}
+
+@media (max-width: 640px) {
+  .hide-sm {
+    display: none;
+  }
+}
