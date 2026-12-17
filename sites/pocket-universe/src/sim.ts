@@ -7,7 +7,7 @@ export type EventType =
   | 'bigbang' | 'supernova' | 'hole' | 'merge' | 'civ' | 'extinct' | 'ascend'
   | 'nebula' | 'smite' | 'sign' | 'star' | 'law' | 'heat'
 
-export interface Body { id: number; x: number; y: number; vx: number; vy: number; m: number; kind: Kind; age: number; hue: number; spinAngle?: number }
+export interface Body { id: number; x: number; y: number; vx: number; vy: number; m: number; kind: Kind; age: number; hue: number; spinAngle?: number; lastQuasar?: number }
 export interface Civ { key: number; name: string; starId: number; tech: number; mood: string; moodColor: string; status: CivStatus; bornAt: number; pop: number; endedAt?: number }
 export interface CosmicEvent { id: string; type: EventType; text: string; at: number }
 export interface Complaint { key: number; from: string; starId: number; text: string; at: number; fresh: boolean }
@@ -172,16 +172,17 @@ function endCiv(u: Universe, c: Civ, status: CivStatus, why: string): void {
 
 function quasar(u: Universe, b: Body): void {
   const jets = 48
-  const out = b.m * 0.75
+  const out = b.m * 0.85
   for (let i = 0; i < jets; i++) {
     const side = i % 2 ? 1 : -1
     const a = b.spinAngle ?? (b.spinAngle = rand(0, Math.PI))
     const ang = a + (side < 0 ? Math.PI : 0) + rand(-0.35, 0.35)
-    const sp = rand(1.8, 4.5)
-    const r = radiusOf(b) + 6
+    const sp = rand(5, 8)
+    const r = radiusOf(b) + 24
     addBody(u, b.x + Math.cos(ang) * r, b.y + Math.sin(ang) * r, Math.cos(ang) * sp, Math.sin(ang) * sp, out / jets)
   }
   b.m -= out
+  b.lastQuasar = u.tick
   u.effects.push({ type: 'ring', x: b.x, y: b.y, r: 0, life: 1, max: 260, color: '120,255,230' })
   log(u, 'hole', `Black hole #${b.id} ate too much and fired a quasar jet across the universe.`)
 }
@@ -320,7 +321,7 @@ export function step(u: Universe): void {
   for (const b of u.bodies) {
     if (b.kind !== 'hole') continue
     b.m = Math.max(20, b.m - 0.01 * timeScale)
-    if (b.m > 260) quasar(u, b)
+    if (b.m > 260 && u.tick - (b.lastQuasar ?? -9999) > 300) quasar(u, b)
   }
 
   // civilizations
