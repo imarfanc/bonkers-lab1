@@ -134,7 +134,7 @@ kbd {
 /* ------------------------------------------------------------------ grid */
 .grid {
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr) 300px;
+  grid-template-columns: 310px minmax(0, 1fr) 300px;
   grid-template-areas:
     'watch chart side'
     'news keep side';
@@ -165,7 +165,8 @@ kbd {
 .watch-row {
   width: 100%;
   display: grid;
-  grid-template-columns: 26px 1fr 64px 76px;
+  box-sizing: border-box;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 6px;
   padding: 7px 6px;
@@ -183,7 +184,7 @@ kbd {
 .w-emoji { font-size: 18px; }
 .w-sym { font-weight: 700; color: #e2e8f0; display: flex; flex-direction: column; line-height: 1.2; }
 .w-sym small { font-weight: 400; color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.w-px { text-align: right; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
+.w-px { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
 .w-px small { font-size: 10px; }
 .halt-pill { font-style: normal; font-size: 9px; background: var(--amber); color: #111; padding: 0 3px; margin-left: 4px; width: max-content; }
 .flash-up-0 .w-px, .flash-up-1 .w-px { animation: flashUp0 0.7s; }
@@ -305,7 +306,7 @@ kbd {
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 1100px) {
   .grid {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 290px minmax(0, 1fr);
     grid-template-areas:
       'watch chart'
       'side chart'

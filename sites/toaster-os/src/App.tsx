@@ -67,7 +67,7 @@ export default function App() {
     const id = ids.current++
     topZ.current += 1
     const n = id % 7
-    const x = Math.max(8, Math.min(40 + n * 34 + (partial.dialog ? 120 : 0), window.innerWidth - partial.w - 12))
+    const x = Math.max(8, Math.min(120 + n * 34 + (partial.dialog ? 120 : 0), window.innerWidth - partial.w - 12))
     const y = Math.max(8, Math.min(24 + n * 28 + (partial.dialog ? 60 : 0), window.innerHeight - 260))
     setWins((ws) => [...ws, { ...partial, id, x, y, z: topZ.current, min: false, max: false }])
     return id

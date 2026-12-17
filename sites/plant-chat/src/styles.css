@@ -150,7 +150,7 @@ button { font: inherit; color: inherit; }
 .mood-wilting { --ring: #ef4444; animation: pulse-ring 1.4s ease-in-out infinite; }
 .mood-wilting .pc-avatar-emoji { transform: rotate(-28deg) translateY(10%) scaleY(0.86); filter: saturate(0.25) sepia(0.5); }
 .pc-online { position: absolute; right: 0; bottom: 0; width: 26%; height: 26%; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px #fff; }
-.pc-avatar-group { background: linear-gradient(135deg, #d1fae5, #fef9c3); display: grid; grid-template-columns: 1fr 1fr; padding: 12%; --ring: #059669; }
+.pc-avatar-group { background: linear-gradient(135deg, #d1fae5, #fef9c3); display: grid; grid-template-columns: 1fr 1fr; box-sizing: border-box; padding: 0.4em; --ring: #059669; }
 .pc-avatar-group span { display: grid; place-items: center; }
 
 @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
